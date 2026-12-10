@@ -32,10 +32,14 @@ val extAuthorUrl: String? by project
 val extRepoUrl: String? by project
 val extUpdateUrl: String? by project
 
+// Set by the release workflow so a tagged build reports the tag name and a stable version code.
+val extVersion: String? by project
+val extVersionCode: String? by project
+
 val gitHash: String = execute("git", "rev-parse", "HEAD").take(7)
 val gitCount: String = execute("git", "rev-list", "--count", "HEAD")
-val verCode = gitCount.toIntOrNull() ?: 1
-val verName = if (gitHash.isBlank()) "v1.0.0" else "v$gitHash"
+val verCode = extVersionCode?.toIntOrNull() ?: gitCount.toIntOrNull() ?: 1
+val verName = extVersion ?: if (gitHash.isBlank()) "v1.0.0" else "v$gitHash"
 
 val outputDir = file("${layout.buildDirectory.asFile.get()}/generated/proguard")
 val generatedProguard = file("${outputDir}/generated-rules.pro")
@@ -61,6 +65,8 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "dev.brahmkshatriya.echo.extension.$extId"
+        versionCode = verCode
+        versionName = verName
         minSdk = 24
         targetSdk = 36
 

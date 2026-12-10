@@ -34,15 +34,23 @@ jobs:
       - name: Unit tests
         run: gradle :ext:test --stacktrace
 
+      - name: Resolve version
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "VERSION_NAME=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+          else
+            echo "VERSION_NAME=v$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          fi
+          echo "VERSION_CODE=$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
+
       - name: Build extension APK
-        run: gradle :app:assembleDebug --stacktrace
+        run: gradle :app:assembleDebug -PextVersion="$VERSION_NAME" -PextVersionCode="$VERSION_CODE" --stacktrace
 
       - name: Package .eapk artifact
         run: |
-          version="v$(git rev-parse --short HEAD)"
           mkdir -p artifacts
-          cp app/build/outputs/apk/debug/app-debug.apk "artifacts/better_lyrics-$version.eapk"
-          echo "EAPK=artifacts/better_lyrics-$version.eapk" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/debug/app-debug.apk "artifacts/better_lyrics-$VERSION_NAME.eapk"
+          echo "EAPK=artifacts/better_lyrics-$VERSION_NAME.eapk" >> "$GITHUB_ENV"
 
       - name: Verify extension metadata
         run: |
