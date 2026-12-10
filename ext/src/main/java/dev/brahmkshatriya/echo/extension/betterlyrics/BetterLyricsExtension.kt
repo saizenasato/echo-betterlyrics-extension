@@ -10,6 +10,7 @@ import dev.brahmkshatriya.echo.common.settings.SettingList
 import dev.brahmkshatriya.echo.common.settings.SettingTextInput
 import dev.brahmkshatriya.echo.common.settings.Settings
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.BetterLyricsApi
+import dev.brahmkshatriya.echo.extension.betterlyrics.api.KugouDirectClient
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.LyricsApiException
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.OkHttpTransport
 import dev.brahmkshatriya.echo.extension.betterlyrics.echo.LyricsMapper
@@ -39,7 +40,9 @@ class BetterLyricsExtension : LyricsSearchClient {
         )
     }
 
-    private val resolver by lazy { LyricsResolver(api, apiKey = apiKey) }
+    private val kugouDirect by lazy { KugouDirectClient(transport = OkHttpTransport()) }
+
+    private val resolver by lazy { LyricsResolver(api, apiKey = apiKey, kugouDirect = kugouDirect) }
 
     override suspend fun getSettingItems(): List<Setting> = listOf(
         SettingList(

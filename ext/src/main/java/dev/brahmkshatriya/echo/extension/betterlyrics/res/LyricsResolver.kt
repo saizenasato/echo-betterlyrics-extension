@@ -1,6 +1,7 @@
 package dev.brahmkshatriya.echo.extension.betterlyrics.res
 
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.BetterLyricsApi
+import dev.brahmkshatriya.echo.extension.betterlyrics.api.KugouDirectClient
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.LyricsApiException
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.LyricsProvider
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.NoLyricsException
@@ -24,6 +25,7 @@ import dev.brahmkshatriya.echo.extension.betterlyrics.parse.TtmlParser
 class LyricsResolver(
     private val api: BetterLyricsApi,
     private val apiKey: () -> String? = { null },
+    private val kugouDirect: KugouDirectClient? = null,
     private val cache: LyricsCache = LyricsCache(DEFAULT_CACHE_ENTRIES)
 ) {
 
@@ -71,6 +73,17 @@ class LyricsResolver(
             }
         }
 
+        // Last resort for uncached tracks without a key: fetch Kugou lyrics directly.
+        val directClient = kugouDirect
+        if (directClient != null && apiKey().isNullOrBlank()) {
+            val direct = runCatching { directClient.fetch(query) }.getOrNull()
+            if (direct != null && direct.lines.any { it.text.isNotBlank() }) {
+                val resolved = Resolved(direct, LyricsProvider.KUGOU, null)
+                cache.put(cacheKey, resolved)
+                return resolved
+            }
+        }
+
         val message = when {
             lastFailure is LyricsApiException.AuthRequired && apiKey().isNullOrBlank() ->
                 "No cached lyrics for this track (Better Lyrics needs an API key for uncached songs)"
@@ -106,7 +119,7 @@ class LyricsResolver(
             throw NoLyricsException("${provider.label} returned no usable lyrics")
         }
 
-        return Resolved(document, provider, payload.score)
+        return Resolved(document, provider, null)
     }
 
     companion object {
