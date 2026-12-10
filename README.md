@@ -12,8 +12,9 @@ change the Echo app.
 - One lyrics candidate for the current track, loaded from Better Lyrics.
 - Provider order: **TTML**, then **QQ Music (QRC)**, then **Kugou (LRC)**.
 - For tracks that are not cached by the Better Lyrics API, the extension tries the
-  community [Unison](https://unison.betterlyrics.org/) database and a direct Kugou
-  lookup before giving up. Unison needs no API key.
+  community [Unison](https://unison.betterlyrics.org/) database, then
+  [LRCLIB](https://lrclib.net/), then a direct Kugou lookup before giving up. Unison
+  and LRCLIB need no API key.
 - TTML is parsed with line timing and word timing. Word timing is kept with the lyrics.
 - Echo follows playback, highlights the active line and seeks when you tap a line.
 - Settings: provider choice and an optional API key.
@@ -68,9 +69,10 @@ QQ and Kugou lookups answer `401` without a key. Keys are not issued to new user
 moment. Add a key in the extension settings if you have one; the extension sends it as the
 `X-API-Key` header. No key is built into the code.
 
-For a track that is not cached, play it once with the original Better Lyrics extension so
-the upstream fetch populates the cache, then retry here. You can also upload lyrics at
-https://unison.betterlyrics.org.
+For a track that is not cached, the extension tries Unison, then LRCLIB, then Kugou
+directly. If all three have nothing, play the track once with the original Better Lyrics
+extension so the upstream fetch populates the cache, then retry here. You can also upload
+lyrics at https://unison.betterlyrics.org.
 
 ## Build
 
@@ -119,6 +121,7 @@ app/   Android wrapper that packages the extension as an APK
 - mapping: timed items, syllable extras, gap handling, playback line selection
 - API client: parameters, encoding, API key header, 401/403/404/429/500, bad JSON
 - fallback chain: TTML → QQ → Kugou, no fallback on auth/rate limits, cache
+- key-free fallbacks: Unison, LRCLIB ranking and LRC parsing
 
 Fixtures are local and synthetic, so tests do not depend on the network or on
 copyrighted lyrics.
