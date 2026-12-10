@@ -71,10 +71,13 @@ class LyricsResolver(
             }
         }
 
-        throw NoLyricsException(
-            lastFailure?.message?.takeIf { it.isNotBlank() }
+        val message = when {
+            lastFailure is LyricsApiException.AuthRequired && apiKey().isNullOrBlank() ->
+                "No cached lyrics for this track (Better Lyrics needs an API key for uncached songs)"
+            else -> lastFailure?.message?.takeIf { it.isNotBlank() }
                 ?: "Better Lyrics has no lyrics for this track"
-        )
+        }
+        throw NoLyricsException(message)
     }
 
     private suspend fun fetch(
