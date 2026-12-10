@@ -119,7 +119,7 @@ class LyricsResolver(
             throw NoLyricsException("${provider.label} returned no usable lyrics")
         }
 
-        return Resolved(document, provider, null)
+        return Resolved(document, provider, payload.score)
     }
 
     companion object {
