@@ -263,5 +263,5 @@ internal fun Element.attribute(localName: String, namespace: String? = null): St
         getAttributeNS(namespace, localName).takeIf { it.isNotBlank() }?.let { return it }
     }
     getAttribute(localName).takeIf { it.isNotBlank() }?.let { return it }
-    return null
+    return attrByLocalName(localName)
 }
