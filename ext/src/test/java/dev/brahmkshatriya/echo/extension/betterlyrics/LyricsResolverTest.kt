@@ -4,6 +4,7 @@ import dev.brahmkshatriya.echo.extension.betterlyrics.api.BetterLyricsApi
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.HttpResponse
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.HttpTransport
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.LyricsApiException
+import dev.brahmkshatriya.echo.extension.betterlyrics.api.LrclibClient
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.LyricsProvider
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.NoLyricsException
 import dev.brahmkshatriya.echo.extension.betterlyrics.res.LyricsResolver
@@ -144,6 +145,28 @@ class LyricsResolverTest {
         runCatching { LyricsResolver(BetterLyricsApi(transport)).resolve(query, ProviderMode.QQ) }
 
         assertEquals(listOf("/qq/getLyrics?s=Sample&a=Artist&d=200"), transport.paths)
+    }
+
+    @Test
+    fun `falls back to LRCLIB when every API provider is empty`() = runBlocking {
+        val transport = RoutingTransport { url ->
+            if (url.contains("lrclib.net")) {
+                HttpResponse(
+                    200,
+                    "[{\"trackName\":\"Sample\",\"artistName\":\"Artist\",\"duration\":200.0," +
+                        "\"syncedLyrics\":\"[00:01.00]From LRCLIB\\n[00:05.00]Second\"}]"
+                )
+            } else {
+                HttpResponse(404, "{}")
+            }
+        }
+        val resolved = LyricsResolver(
+            BetterLyricsApi(transport),
+            lrclib = LrclibClient(transport)
+        ).resolve(query, ProviderMode.AUTO)
+
+        assertEquals(LyricsProvider.LRCLIB, resolved.provider)
+        assertEquals("From LRCLIB", resolved.document.lines.first().text)
     }
 
     @Test
