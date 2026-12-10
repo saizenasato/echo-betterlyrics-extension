@@ -12,7 +12,8 @@ enum class LyricsProvider(
 ) {
     TTML("ttml", "TTML", "/getLyrics", LyricsFormat.TTML),
     QQ("qq", "QQ Music", "/qq/getLyrics", LyricsFormat.QRC),
-    KUGOU("kugou", "Kugou", "/kugou/getLyrics", LyricsFormat.LRC);
+    KUGOU("kugou", "Kugou", "/kugou/getLyrics", LyricsFormat.LRC),
+    UNISON("unison", "Unison", "", LyricsFormat.TTML);
 
     companion object {
         fun fromKey(key: String?): LyricsProvider? = entries.firstOrNull { it.key == key }
@@ -156,7 +157,8 @@ class BetterLyricsApi(
         val song: String,
         val artist: String?,
         val album: String?,
-        val durationSeconds: Int?
+        val durationSeconds: Int?,
+        val isrc: String? = null
     ) {
         fun toParameters(): Map<String, String> = buildMap {
             song.takeIf { it.isNotBlank() }?.let { put("s", it) }
@@ -165,7 +167,7 @@ class BetterLyricsApi(
             durationSeconds?.takeIf { it > 0 }?.let { put("d", it.toString()) }
         }
 
-        fun cacheKey(): String = listOf(song, artist.orEmpty(), album.orEmpty(), durationSeconds ?: 0)
+        fun cacheKey(): String = listOf(song, artist.orEmpty(), album.orEmpty(), durationSeconds ?: 0, isrc.orEmpty())
             .joinToString("\u0001")
     }
 

@@ -11,6 +11,7 @@ import dev.brahmkshatriya.echo.common.settings.SettingTextInput
 import dev.brahmkshatriya.echo.common.settings.Settings
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.BetterLyricsApi
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.KugouDirectClient
+import dev.brahmkshatriya.echo.extension.betterlyrics.api.UnisonClient
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.LyricsApiException
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.OkHttpTransport
 import dev.brahmkshatriya.echo.extension.betterlyrics.echo.LyricsMapper
@@ -42,7 +43,9 @@ class BetterLyricsExtension : LyricsSearchClient {
 
     private val kugouDirect by lazy { KugouDirectClient(transport = OkHttpTransport()) }
 
-    private val resolver by lazy { LyricsResolver(api, apiKey = apiKey, kugouDirect = kugouDirect) }
+    private val unison by lazy { UnisonClient(transport = OkHttpTransport()) }
+
+    private val resolver by lazy { LyricsResolver(api, apiKey = apiKey, kugouDirect = kugouDirect, unison = unison) }
 
     override suspend fun getSettingItems(): List<Setting> = listOf(
         SettingList(
@@ -87,7 +90,8 @@ class BetterLyricsExtension : LyricsSearchClient {
             song = lyrics.extras[EXTRA_SONG] ?: lyrics.title,
             artist = lyrics.extras[EXTRA_ARTIST],
             album = lyrics.extras[EXTRA_ALBUM],
-            durationSeconds = lyrics.extras[EXTRA_DURATION]?.toIntOrNull()
+            durationSeconds = lyrics.extras[EXTRA_DURATION]?.toIntOrNull(),
+            isrc = lyrics.extras[EXTRA_ISRC]
         )
         val mode = ProviderMode.fromKey(lyrics.extras[EXTRA_MODE]) ?: providerMode()
 
@@ -128,6 +132,7 @@ class BetterLyricsExtension : LyricsSearchClient {
             query.artist?.let { put(EXTRA_ARTIST, it) }
             query.album?.let { put(EXTRA_ALBUM, it) }
             query.durationSeconds?.let { put(EXTRA_DURATION, it.toString()) }
+            query.isrc?.let { put(EXTRA_ISRC, it) }
             put(EXTRA_MODE, mode.key)
         }
         return Lyrics(
@@ -155,6 +160,7 @@ class BetterLyricsExtension : LyricsSearchClient {
         const val EXTRA_ARTIST = "query.a"
         const val EXTRA_ALBUM = "query.al"
         const val EXTRA_DURATION = "query.d"
+        const val EXTRA_ISRC = "query.isrc"
         const val EXTRA_MODE = "query.mode"
     }
 }

@@ -11,6 +11,9 @@ change the Echo app.
 
 - One lyrics candidate for the current track, loaded from Better Lyrics.
 - Provider order: **TTML**, then **QQ Music (QRC)**, then **Kugou (LRC)**.
+- For tracks that are not cached by the Better Lyrics API, the extension tries the
+  community [Unison](https://unison.betterlyrics.org/) database and a direct Kugou
+  lookup before giving up. Unison needs no API key.
 - TTML is parsed with line timing and word timing. Word timing is kept with the lyrics.
 - Echo follows playback, highlights the active line and seeks when you tap a line.
 - Settings: provider choice and an optional API key.

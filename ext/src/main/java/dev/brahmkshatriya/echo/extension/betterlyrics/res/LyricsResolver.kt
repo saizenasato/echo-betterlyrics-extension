@@ -3,6 +3,7 @@ package dev.brahmkshatriya.echo.extension.betterlyrics.res
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.BetterLyricsApi
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.KugouDirectClient
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.LyricsApiException
+import dev.brahmkshatriya.echo.extension.betterlyrics.api.UnisonClient
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.LyricsProvider
 import dev.brahmkshatriya.echo.extension.betterlyrics.api.NoLyricsException
 import dev.brahmkshatriya.echo.extension.betterlyrics.match.TrackMatcher
@@ -26,6 +27,7 @@ class LyricsResolver(
     private val api: BetterLyricsApi,
     private val apiKey: () -> String? = { null },
     private val kugouDirect: KugouDirectClient? = null,
+    private val unison: UnisonClient? = null,
     private val cache: LyricsCache = LyricsCache(DEFAULT_CACHE_ENTRIES)
 ) {
 
@@ -73,7 +75,18 @@ class LyricsResolver(
             }
         }
 
-        // Last resort for uncached tracks without a key: fetch Kugou lyrics directly.
+        // Last resort for uncached tracks without a key: try the community Unison database,
+        // then fetch Kugou lyrics directly.
+        val unisonClient = unison
+        if (unisonClient != null) {
+            val direct = runCatching { unisonClient.fetch(query, trackDurationMs) }.getOrNull()
+            if (direct != null && direct.lines.any { it.text.isNotBlank() }) {
+                val resolved = Resolved(direct, LyricsProvider.UNISON, null)
+                cache.put(cacheKey, resolved)
+                return resolved
+            }
+        }
+
         val directClient = kugouDirect
         if (directClient != null && apiKey().isNullOrBlank()) {
             val direct = runCatching { directClient.fetch(query) }.getOrNull()
@@ -113,6 +126,7 @@ class LyricsResolver(
             LyricsProvider.TTML -> TtmlParser.parse(payload.raw)
             LyricsProvider.QQ -> QrcParser.parse(payload.raw)
             LyricsProvider.KUGOU -> LrcParser.parse(payload.raw, trackDurationMs)
+            LyricsProvider.UNISON -> throw NoLyricsException("Unison is resolved directly")
         }
 
         if (document.lines.none { it.text.isNotBlank() }) {

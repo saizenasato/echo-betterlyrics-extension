@@ -34,7 +34,8 @@ object TrackMatcher {
             song = title,
             artist = artist.ifBlank { null },
             album = album?.ifBlank { null },
-            durationSeconds = duration
+            durationSeconds = duration,
+            isrc = track.isrc?.trim()?.takeIf { it.isNotEmpty() }
         )
     }
 
