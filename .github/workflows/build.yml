@@ -3,11 +3,12 @@ name: build
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -55,3 +56,13 @@ jobs:
           path: ${{ env.EAPK }}
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" "$EAPK" \
+            --title "Better Lyrics ${{ github.ref_name }}" \
+            --notes "Synced lyrics for Echo, from the Better Lyrics API with Unison, LRCLIB and Kugou fallbacks." \
+            --latest
