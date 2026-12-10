@@ -53,18 +53,15 @@ class UnisonClient(
 
     suspend fun fetch(query: BetterLyricsApi.Query, trackDurationMs: Long?): LyricsDocument? {
         val params = buildMap {
-            val isrc = query.isrc?.trim()?.takeIf { it.isNotEmpty() }
-            if (isrc != null) {
-                put("isrc", isrc)
-            } else {
-                query.song.trim().takeIf { it.isNotEmpty() }?.let { put("song", it) }
-                query.artist?.trim()?.takeIf { it.isNotEmpty() }?.let { put("artist", it) }
-                query.album?.trim()?.takeIf { it.isNotEmpty() }?.let { put("album", it) }
-                query.durationSeconds?.takeIf { it > 0 }?.let { put("duration", it.toString()) }
-            }
+            // Send every field we have: Unison can match by ISRC and fall back to
+            // song + artist when the ISRC is unknown or does not match.
+            query.isrc?.trim()?.takeIf { it.isNotEmpty() }?.let { put("isrc", it) }
+            query.song.trim().takeIf { it.isNotEmpty() }?.let { put("song", it) }
+            query.artist?.trim()?.takeIf { it.isNotEmpty() }?.let { put("artist", it) }
+            query.album?.trim()?.takeIf { it.isNotEmpty() }?.let { put("album", it) }
+            query.durationSeconds?.takeIf { it > 0 }?.let { put("duration", it.toString()) }
         }
-        if (params.isEmpty()) return null
-        if (!params.containsKey("isrc") && !params.containsKey("song")) return null
+        if (!params.containsKey("song") && !params.containsKey("isrc")) return null
 
         val durationMs = trackDurationMs
             ?: query.durationSeconds?.toLong()?.times(1000)?.takeIf { it > 0 }
@@ -107,12 +104,21 @@ class UnisonClient(
             val content = data.lyrics.trim()
             if (content.isBlank()) return null
 
-            val document = when (data.format.lowercase()) {
+            val format = data.format.lowercase()
+            val document = when (format) {
                 "ttml" -> runCatching { TtmlParser.parse(content) }.getOrNull()
                 "lrc" -> runCatching { LrcParser.parse(content, durationMs) }.getOrNull()
-                else -> null
+                else -> runCatching { TtmlParser.parse(content) }.getOrNull()
+                    ?: runCatching { LrcParser.parse(content, durationMs) }.getOrNull()
             }
             if (document != null && document.lines.any { it.text.isNotBlank() }) return document
+            // Last try: attempt the other parser in case the declared format was wrong.
+            val fallback = if (format == "ttml") {
+                runCatching { LrcParser.parse(content, durationMs) }.getOrNull()
+            } else {
+                runCatching { TtmlParser.parse(content) }.getOrNull()
+            }
+            if (fallback != null && fallback.lines.any { it.text.isNotBlank() }) return fallback
             return null
         }
         return null
