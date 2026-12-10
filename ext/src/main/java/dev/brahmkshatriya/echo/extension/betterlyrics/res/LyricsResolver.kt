@@ -23,6 +23,7 @@ import dev.brahmkshatriya.echo.extension.betterlyrics.parse.TtmlParser
  */
 class LyricsResolver(
     private val api: BetterLyricsApi,
+    private val apiKey: () -> String? = { null },
     private val cache: LyricsCache = LyricsCache(DEFAULT_CACHE_ENTRIES)
 ) {
 
@@ -55,6 +56,16 @@ class LyricsResolver(
                 // The provider answered with a format this extension cannot use.
                 lastFailure = e
                 continue
+            } catch (e: LyricsApiException.AuthRequired) {
+                // Without a configured key, Better Lyrics cannot serve uncached tracks,
+                // so try the next provider instead of failing the whole request.
+                // With a key configured, an auth error means the key is invalid: respect
+                // it and stop the chain instead of hammering the API.
+                if (apiKey().isNullOrBlank()) {
+                    lastFailure = e
+                    continue
+                }
+                throw e
             } catch (e: LyricsApiException) {
                 throw e
             }

@@ -88,15 +88,27 @@ class LyricsResolverTest {
     }
 
     @Test
-    fun `does not fall back after an authentication error`() = runBlocking {
+    fun `does not fall back after an authentication error when a key is configured`() = runBlocking {
         val transport = RoutingTransport { HttpResponse(401, """{"error":"API key required"}""") }
 
         val error = runCatching {
-            LyricsResolver(BetterLyricsApi(transport)).resolve(query, ProviderMode.AUTO)
+            LyricsResolver(BetterLyricsApi(transport), apiKey = { "test-key" }).resolve(query, ProviderMode.AUTO)
         }.exceptionOrNull()
 
         assertTrue(error is LyricsApiException.AuthRequired)
         assertEquals(1, transport.paths.size)
+    }
+
+    @Test
+    fun `falls back to the next provider on an auth error when no key is configured`() = runBlocking {
+        val transport = RoutingTransport { url ->
+            if (url.contains("/qq/")) HttpResponse(200, """{"lyrics":${jsonString(qrc)}}""")
+            else HttpResponse(401, """{"error":"API key required"}""")
+        }
+        val resolved = LyricsResolver(BetterLyricsApi(transport)).resolve(query, ProviderMode.AUTO)
+
+        assertEquals(LyricsProvider.QQ, resolved.provider)
+        assertEquals(2, transport.paths.size)
     }
 
     @Test

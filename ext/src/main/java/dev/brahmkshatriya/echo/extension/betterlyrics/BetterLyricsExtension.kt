@@ -30,14 +30,16 @@ class BetterLyricsExtension : LyricsSearchClient {
 
     private var settings: Settings? = null
 
+    private val apiKey: () -> String? = { settings?.getString(KEY_API_KEY) }
+
     private val api by lazy {
         BetterLyricsApi(
             transport = OkHttpTransport(),
-            apiKey = { settings?.getString(KEY_API_KEY) }
+            apiKey = apiKey
         )
     }
 
-    private val resolver by lazy { LyricsResolver(api) }
+    private val resolver by lazy { LyricsResolver(api, apiKey = apiKey) }
 
     override suspend fun getSettingItems(): List<Setting> = listOf(
         SettingList(
