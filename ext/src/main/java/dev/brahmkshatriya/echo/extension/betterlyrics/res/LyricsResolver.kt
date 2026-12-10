@@ -133,7 +133,7 @@ class LyricsResolver(
             throw NoLyricsException("${provider.label} returned no usable lyrics")
         }
 
-        return Resolved(document, provider, "score".let { payload.score })
+        return Resolved(document, provider, payload.score)
     }
 
     companion object {
@@ -154,43 +154,7 @@ class LyricsCache(private val maxEntries: Int = 16) {
     fun get(key: String): LyricsResolver.Resolved? = entries[key]
 
     @Synchronized
-    fun put(key: String, value: LyricsCache.Resolved) {
-        entries[key] = value
-    }
-}
-
-/** Small in-memory cache. Echo also caches the loaded [dev.brahmkshatriya.echo.common.models.Lyrics]. */
-class LyricsCache(private val maxEntries: Int = 16) {
-
-    private val entries = object : LinkedHashMap<String, LyricsResolver.Resolved>(16, 0.75f, true) {
-        override fun removeEldestEntry(
-            eldest: MutableMap.MutableEntry<String, LyricsResolver.Resolved>
-        ): Boolean = size > maxEntries
-    }
-
-    @Synchronized
-    fun get(key: String): LyricsCache.Resolved? = entries[key]
-
-    @Synchronized
-    fun put(key: String, value: LyricsCache.Resolved) {
-        entries[key] = value
-    }
-}
-
-/** Small in-memory cache. Echo also caches the loaded [dev.brahmkshatriya.echo.common.models.Lyrics]. */
-class LyricsCache(private val maxEntries: Int = 16) {
-
-    private val entries = object : LinkedHashMap<String, LyricsResolver.Resolved>(16, 0.75f, true) {
-        override fun removeEldestEntry(
-            eldest: MutableMap.MutableEntry<String, LyricsResolver.Resolved>
-        ): Boolean = size > maxEntries
-    }
-
-    @Synchronized
-    fun get(key: String): LyricsCache.Resolved? = entries[key]
-
-    @Synchronized
-    fun put(key: String, value: LyricsCache.Resolved) {
+    fun put(key: String, value: LyricsResolver.Resolved) {
         entries[key] = value
     }
 }
