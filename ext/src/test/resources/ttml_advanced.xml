@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:itunes="http://music.apple.com/lyric-ttml-internal"
+    xmlns:ttm="http://www.w3.org/ns/ttml#metadata" itunes:timing="Word" xml:lang="en">
+    <head>
+        <metadata>
+            <ttm:agent type="person" xml:id="v1" />
+            <ttm:agent type="person" xml:id="v2" />
+            <iTunesMetadata xmlns="http://music.apple.com/lyric-ttml-internal">
+                <translations>
+                    <translation xml:lang="de">
+                        <text for="L1">Schau die Sterne an</text>
+                    </translation>
+                </translations>
+            </iTunesMetadata>
+        </metadata>
+    </head>
+    <body dur="2:00.000">
+        <div begin="5.0" end="40.0" itunes:songPart="Verse">
+            <p begin="5.0" end="8.0" itunes:key="L1" ttm:agent="v1"><span begin="5.0"
+                    end="5.4">Look</span> <span begin="5.4" end="6.0">up</span> <span
+                    begin="6.0" end="8.0">now</span><span ttm:role="x-bg"><span
+                        begin="7.0" end="8.0"> (oh)</span></span></p>
+            <p begin="0:00:09.500" end="0:00:12.000" itunes:key="L2" ttm:agent="v2"><span
+                    begin="0:00:09.500" end="0:00:10.000">Duet</span> <span
+                    begin="0:00:10.000" end="0:00:12.000">line</span></p>
+            <p begin="13.0" end="18.0" itunes:key="L3" ttm:agent="v1" />
+            <p begin="not-a-time" end="20.0" itunes:key="L4"><span begin="19.0"
+                    end="19.5">Still</span> <span begin="19.5" end="20.0">parsed</span></p>
+        </div>
+    </body>
+</tt>

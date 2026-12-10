@@ -1,0 +1,7 @@
+[ti:Sample Song]
+[ar:Sample Artist]
+[offset:100]
+[00:10.00]First line
+[00:12.50]Second line
+[00:15.00][00:20.00]Repeated line
+[00:25.257]Last line

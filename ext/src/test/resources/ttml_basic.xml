@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:itunes="http://music.apple.com/lyric-ttml-internal"
+    xmlns:ttm="http://www.w3.org/ns/ttml#metadata" itunes:timing="Word" xml:lang="en">
+    <head>
+        <metadata>
+            <ttm:agent type="person" xml:id="v1" />
+            <iTunesMetadata xmlns="http://music.apple.com/lyric-ttml-internal" leadingSilence="0.120">
+                <translations />
+            </iTunesMetadata>
+        </metadata>
+    </head>
+    <body dur="3:20.000">
+        <div begin="10.5" end="20.0" itunes:songPart="Verse">
+            <p begin="10.5" end="12.0" itunes:key="L1" ttm:agent="v1"><span begin="10.5"
+                    end="10.8">Look</span> <span begin="10.8" end="11.1">at</span> <span
+                    begin="11.1" end="11.4">the</span> <span begin="11.4" end="12.0">stars</span></p>
+            <p begin="13.0" end="15.0" itunes:key="L2" ttm:agent="v1"><span begin="13.0"
+                    end="13.4">How</span> <span begin="13.4" end="13.9">they</span> <span
+                    begin="13.9" end="15.0">shine</span></p>
+        </div>
+    </body>
+</tt>
